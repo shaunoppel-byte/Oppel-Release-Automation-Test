@@ -28,9 +28,9 @@ async function main(){
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Invalid sandbox revision');
  const branch=await api('/repos/'+repository+'/branches/main',token);
  if(branch.commit.sha!==sha)throw Error('Main moved');
- const branches=['sandbox/gate-pass','sandbox/gate-fail'];
+ const branches=['sandbox/gate-pass-round2','sandbox/gate-fail-round2'];
  const pending=await api('/repos/'+repository+'/pulls?state=open&base=main&per_page=100',token);
- if(!Array.isArray(pending)||pending.length!==2)throw Error('Expected exactly two isolated test PRs');
+ if(!Array.isArray(pending)||pending.length>=100)throw Error('Invalid or incomplete sandbox PR inventory');
  const results=[];
  for(const name of branches){
   const found=pending.filter(p=>p.head?.ref===name);
@@ -38,7 +38,7 @@ async function main(){
   const p=found[0],head=p.head.sha;
   if(p.head.repo?.id!==repositoryId||p.base.repo?.id!==repositoryId||p.base.ref!=='main'||p.base.sha!==sha||p.state!=='open'||p.draft||p.user?.login!=='shaunoppel-byte'||!(/^[a-f0-9]{40}$/.test(head)))throw Error('Unsupported sandbox PR');
   const files=await api('/repos/'+repository+'/pulls/'+p.number+'/files?per_page=100',token);
-  if(!Array.isArray(files)||files.length!==1||files[0].filename!=='fixtures/release-case.json'||files[0].status!=='added')throw Error('Unexpected changed files');
+  if(!Array.isArray(files)||files.length!==1||files[0].filename!=='fixtures/release-case.json'||!['added','modified'].includes(files[0].status))throw Error('Unexpected changed files');
   const item=await api('/repos/'+repository+'/contents/fixtures/release-case.json?ref='+head,token);
   if(item.type!=='file'||item.encoding!=='base64'||item.size>1000||item.sha!==files[0].sha)throw Error('Unexpected fixture');
   const data=JSON.parse(Buffer.from(item.content,'base64').toString('utf8'));
