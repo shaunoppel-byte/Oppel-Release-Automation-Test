@@ -1,0 +1,22 @@
+name: Sandbox App connectivity
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  connectivity:
+    if: github.repository == 'shaunoppel-byte/Oppel-Release-Automation-Test' && github.ref == 'refs/heads/main'
+    environment: sandbox-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch exact trusted main revision
+        run: |
+          git init .
+          git remote add origin https://github.com/shaunoppel-byte/Oppel-Release-Automation-Test.git
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Verify sandbox App connectivity
+        env:
+          RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: node scripts/sandbox-connectivity.mjs

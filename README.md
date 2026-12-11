@@ -1,1 +1,3 @@
-# Oppel-Release-Automation-Test
+# Oppel Release Automation — isolated sandbox
+
+Synthetic test repository only. No live business code, customer data or credentials in files. Manual workflow `Sandbox App connectivity` uses an owner-provided environment secret `RELEASE_APP_PRIVATE_KEY` in environment `sandbox-release`, restricted to branch main only. Configure the environment branch restriction before adding the secret. Never copy secrets to source or logs. Installation must remain selected-repository only and scoped tokens restricted to this repository. The connectivity check is intentionally NOT the production release gate; it grants no production merge/deployment authority. Remove the sandbox secret and rotate the key before any production installation. Next stage: demonstrate actual positive/negative ruleset enforcement using isolated PRs, then implement the independently reviewed production service separately.
