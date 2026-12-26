@@ -3,4 +3,5 @@
   "approved": true,
   "requiredCI": "success",
   "applicableCI": "failure"
+  "applicableCI": "success"
 }
